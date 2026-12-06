@@ -5,3 +5,6 @@ node_modules/
 *.zip
 tools/
 REVIEW.md
+
+# Внутренние заметки Hermes
+.hermes.md
