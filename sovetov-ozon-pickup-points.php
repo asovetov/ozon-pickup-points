@@ -3,7 +3,7 @@
  * Plugin Name:       Sovetov Ozon Pickup Points for WooCommerce
  * Plugin URI:        https://github.com/asovetov/ozon-pickup-points
  * Description:       Доставка в пункты выдачи Ozon для WooCommerce: кэш ПВЗ, стоимость от Ozon, создание заявки и статусы. Рассчитан на отправки от юридических лиц.
- * Version:           0.6.0
+ * Version:           0.6.1
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            Anton Sovetov
@@ -22,7 +22,7 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WOO_OZON_VERSION', '0.6.0' );
+define( 'WOO_OZON_VERSION', '0.6.1' );
 define( 'WOO_OZON_FILE', __FILE__ );
 define( 'WOO_OZON_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WOO_OZON_URL', plugin_dir_url( __FILE__ ) );
@@ -114,6 +114,33 @@ add_action(
 
 
 /**
+ * Старые ссылки на страницу плагина (slug `ozon-pickup-points`) ведём на новый адрес.
+ */
+add_action(
+	'admin_init',
+	static function (): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- только чтение адреса для переадресации.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( (string) $_GET['page'] ) ) : '';
+
+		if ( 'ozon-pickup-points' !== $page ) {
+			return;
+		}
+
+		$args = array( 'page' => 'sovetov-ozon-pickup-points' );
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- только выбор закладки.
+		if ( isset( $_GET['tab'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- только выбор закладки.
+			$args['tab'] = sanitize_key( wp_unslash( (string) $_GET['tab'] ) );
+		}
+
+		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php' ) ) );
+		exit;
+	},
+	1
+);
+
+/**
  * Сохраняет настройки и возвращает на страницу: иначе F5 отправлял бы форму повторно.
  */
 add_action(
@@ -165,7 +192,7 @@ add_action(
 		Woo_Ozon_Api::flush_token();
 
 		$back = wp_get_referer();
-		wp_safe_redirect( add_query_arg( 'woo-ozon-saved', '1', $back ? $back : admin_url( 'admin.php?page=ozon-pickup-points' ) ) );
+		wp_safe_redirect( add_query_arg( 'woo-ozon-saved', '1', $back ? $back : admin_url( 'admin.php?page=sovetov-ozon-pickup-points' ) ) );
 		exit;
 	}
 );
@@ -200,7 +227,7 @@ function woo_ozon_render_settings_page(): void {
 		printf(
 			'<a class="nav-tab%s" href="%s">%s</a>',
 			$tab === $key ? ' nav-tab-active' : '',
-			esc_url( admin_url( 'admin.php?page=ozon-pickup-points&tab=' . $key ) ),
+			esc_url( admin_url( 'admin.php?page=sovetov-ozon-pickup-points&tab=' . $key ) ),
 			esc_html( $label )
 		);
 	}

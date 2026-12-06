@@ -4,7 +4,7 @@ Tags: woocommerce, shipping, ozon, delivery, pickup points
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.6.0
+Stable tag: 0.6.1
 License: GPLv3 or later
 Requires Plugins: woocommerce
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -82,6 +82,10 @@ This plugin talks to two third-party services. Both are operated by their owners
 * Privacy policy: https://yandex.ru/legal/confidential/
 
 == Changelog ==
+
+= 0.6.1 =
+* Fixed: the settings tabs ("Boxes" and others) linked to the old page address and ended with "you do not have access to this page".
+* Fixed: links to the old page address now redirect to the current one, keeping the selected tab.
 
 = 0.6.0 =
 * Added: the plugin packs orders into boxes itself, by product dimensions, weight and box capacity. Boxes are configured on the "Boxes" tab.
