@@ -3,7 +3,7 @@
  * Plugin Name:       Sovetov Ozon Pickup Points for WooCommerce
  * Plugin URI:        https://github.com/asovetov/ozon-pickup-points
  * Description:       Доставка в пункты выдачи Ozon для WooCommerce: кэш ПВЗ, стоимость от Ozon, создание заявки и статусы. Рассчитан на отправки от юридических лиц.
- * Version:           0.5.3
+ * Version:           0.6.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            Anton Sovetov
@@ -22,7 +22,7 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WOO_OZON_VERSION', '0.5.3' );
+define( 'WOO_OZON_VERSION', '0.6.0' );
 define( 'WOO_OZON_FILE', __FILE__ );
 define( 'WOO_OZON_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WOO_OZON_URL', plugin_dir_url( __FILE__ ) );
@@ -30,9 +30,11 @@ define( 'WOO_OZON_URL', plugin_dir_url( __FILE__ ) );
 require_once WOO_OZON_DIR . 'includes/class-woo-ozon-error.php';
 require_once WOO_OZON_DIR . 'includes/class-woo-ozon-api.php';
 require_once WOO_OZON_DIR . 'includes/class-woo-ozon-points.php';
+require_once WOO_OZON_DIR . 'includes/class-woo-ozon-places.php';
 require_once WOO_OZON_DIR . 'includes/class-woo-ozon-quote.php';
 require_once WOO_OZON_DIR . 'includes/class-woo-ozon-checkout.php';
 require_once WOO_OZON_DIR . 'includes/class-woo-ozon-order.php';
+require_once WOO_OZON_DIR . 'includes/class-woo-ozon-places-ui.php';
 
 /**
  * Поднимаем части плагина после загрузки WooCommerce.

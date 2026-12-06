@@ -29,6 +29,16 @@ class Woo_Ozon_Checkout {
 	public const META_POINT_LABEL = '_woo_ozon_point_label';
 
 	/**
+	 * Мета заказа: адрес пункта на момент заказа.
+	 */
+	public const META_POINT_ADDRESS = '_woo_ozon_point_address';
+
+	/**
+	 * Мета заказа: город пункта на момент заказа.
+	 */
+	public const META_POINT_CITY = '_woo_ozon_point_city';
+
+	/**
 	 * Подключает хуки.
 	 */
 	public static function init(): void {

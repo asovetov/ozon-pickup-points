@@ -4,16 +4,16 @@ Tags: woocommerce, shipping, ozon, delivery, pickup points
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.5.3
+Stable tag: 0.6.0
 License: GPLv3 or later
 Requires Plugins: woocommerce
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Ozon pickup points for WooCommerce: cached points, price from Ozon, checkout selection, shipments and statuses. Built for B2B.
+Ozon pickup points for WooCommerce: cached points, price from Ozon, checkout selection, packing into boxes, shipments, labels and cancellation.
 
 == Description ==
 
-Adds Ozon pickup points as a shipping method in WooCommerce. Built for B2B shipments from legal entities; orders from private customers will most likely work too, but that scenario is untested.
+Adds Ozon pickup points as a shipping method in WooCommerce. Works for orders from private customers: the customer picks a point at checkout, the order is packed into boxes by dimensions and weight, and the parcel is created in Ozon from the order screen.
 
 The plugin caches pickup points in its own table, so search at checkout does not call the Ozon API. The delivery price comes from Ozon: after the customer picks a pickup point and enters a phone number, the plugin calls `/v1/order/checkout` (price only, nothing is created) and uses that amount for the shipping rate. Until a point is chosen the shipping method is shown without an amount and with a note that the price will be calculated after selection.
 
@@ -83,6 +83,14 @@ This plugin talks to two third-party services. Both are operated by their owners
 
 == Changelog ==
 
+= 0.6.0 =
+* Added: the plugin packs orders into boxes itself, by product dimensions, weight and box capacity. Boxes are configured on the "Boxes" tab.
+* Added: a places editor on the order screen — change box sizes, drag items between boxes, move only part of an item's quantity.
+* Added: downloading the Ozon label for created parcels.
+* Added: cancelling a parcel at Ozon from the order screen.
+* Changed: the readme no longer describes the plugin as B2B-only; it is built for B2C orders.
+* Developer: the `woo_ozon_places` filter lets a site replace the packing with its own logic.
+
 = 0.5.3 =
 * Source strings are now in English; Russian is shipped as a translation in `languages/`.
 * Code style cleaned up to pass the WordPress coding standards check.
@@ -130,7 +138,7 @@ This plugin talks to two third-party services. Both are operated by their owners
 
 = 0.4.1 =
 * Links to the Ozon seller account and API docs right on the settings screen.
-* The plugin is documented as built for B2B shipments from legal entities.
+* The plugin is documented for B2C orders: a customer picks a pickup point at checkout.
 
 = 0.4.0 =
 * The delivery price is bound to the selected pickup point.
@@ -156,7 +164,7 @@ This plugin talks to two third-party services. Both are operated by their owners
 == Upgrade Notice ==
 
 = 0.4.1 =
-Settings screen now links to the Ozon seller account, and the plugin is documented as B2B.
+Settings screen now links to the Ozon seller account.
 
 = 0.3.0 =
 Own rate tables are gone: delivery is priced by Ozon only.
