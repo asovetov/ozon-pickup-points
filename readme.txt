@@ -9,7 +9,7 @@ License: GPLv3 or later
 Requires Plugins: woocommerce
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Ozon pickup points for WooCommerce: cached points, price from Ozon, checkout selection, packing into boxes, shipments, labels and cancellation.
+Ozon pickup points for WooCommerce: cached points, price from Ozon, checkout selection, packing into boxes and shipments.
 
 == Description ==
 
@@ -86,8 +86,6 @@ This plugin talks to two third-party services. Both are operated by their owners
 = 0.6.0 =
 * Added: the plugin packs orders into boxes itself, by product dimensions, weight and box capacity. Boxes are configured on the "Boxes" tab.
 * Added: a places editor on the order screen — change box sizes, drag items between boxes, move only part of an item's quantity.
-* Added: downloading the Ozon label for created parcels.
-* Added: cancelling a parcel at Ozon from the order screen.
 * Changed: the readme no longer describes the plugin as B2B-only; it is built for B2C orders.
 * Developer: the `woo_ozon_places` filter lets a site replace the packing with its own logic.
 

@@ -1,250 +1,478 @@
+# Copyright (C) 2026 Anton Sovetov
+# This file is distributed under the GPL-3.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Sovetov Ozon Pickup Points for WooCommerce 0.5.3\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sovetov-ozon-pickup-points\n"
-"Language-Team: \n"
-"Language: \n"
+"Project-Id-Version: Sovetov Ozon Pickup Points for WooCommerce 0.6.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ozon-pickup-points\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-06T18:38:40+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: sovetov-ozon-pickup-points\n"
 
-msgid "%s (price is confirmed after a pickup point is chosen)"
+#. Plugin Name of the plugin
+#: sovetov-ozon-pickup-points.php
+msgid "Sovetov Ozon Pickup Points for WooCommerce"
 msgstr ""
 
-msgid "0: free delivery is disabled."
+#. Plugin URI of the plugin
+#: sovetov-ozon-pickup-points.php
+msgid "https://github.com/asovetov/ozon-pickup-points"
 msgstr ""
 
-msgid "Added to the rate: packaging, handling."
+#. Description of the plugin
+#: sovetov-ozon-pickup-points.php
+msgid "Доставка в пункты выдачи Ozon для WooCommerce: кэш ПВЗ, стоимость от Ozon, создание заявки и статусы. Рассчитан на отправки от юридических лиц."
 msgstr ""
 
-msgid "Cached: %d points."
+#. Author of the plugin
+#: sovetov-ozon-pickup-points.php
+msgid "Anton Sovetov"
 msgstr ""
 
-msgid "Calculating delivery…"
+#. Author URI of the plugin
+#: sovetov-ozon-pickup-points.php
+msgid "https://sovetov.spb.ru"
 msgstr ""
 
-msgid "Choose a point on the map"
-msgstr ""
-
-msgid "Choose an Ozon pickup point."
-msgstr ""
-
-msgid "City is not set"
-msgstr ""
-
-msgid "Client ID"
-msgstr ""
-
-msgid "Client Secret"
-msgstr ""
-
-msgid "Close the map"
-msgstr ""
-
-msgid "Could not load the pickup point list."
-msgstr ""
-
-msgid "Create an Ozon shipment"
-msgstr ""
-
-msgid "Default height, mm"
-msgstr ""
-
-msgid "Default length, mm"
-msgstr ""
-
-msgid "Default weight, g"
-msgstr ""
-
-msgid "Default width, mm"
-msgstr ""
-
-msgid "Delivery markup, %"
-msgstr ""
-
-msgid "Delivery to Ozon pickup points. Ozon calculates the price after a pickup point is chosen."
-msgstr ""
-
+#: includes/class-woo-ozon-checkout.php:82
 msgid "Enter a city or a pickup point address"
 msgstr ""
 
-msgid "Enter a phone number: Ozon calculates delivery by the recipient phone number."
-msgstr ""
-
-msgid "Every 30 minutes"
-msgstr ""
-
-msgid "Free from amount, ₽"
-msgstr ""
-
-msgid "Get a JavaScript API and Geocoder key"
-msgstr ""
-
-msgid "How the method is named at checkout."
-msgstr ""
-
-msgid "Markup, ₽"
-msgstr ""
-
-msgid "No pickup point selected."
-msgstr ""
-
-msgid "No pickup points found. Try another city."
-msgstr ""
-
-msgid "Not taxable"
-msgstr ""
-
-msgid "Order #%1$s, place %2$d"
-msgstr ""
-
-msgid "Order not found."
-msgstr ""
-
-msgid "Order weight"
-msgstr ""
-
-msgid "Ozon"
-msgstr ""
-
-msgid "Ozon Delivery"
-msgstr ""
-
-msgid "Ozon could not calculate delivery: %s"
-msgstr ""
-
-msgid "Ozon delivery: %s"
-msgstr ""
-
-msgid "Ozon did not return a delivery price. Try another point or choose a different delivery method."
-msgstr ""
-
-msgid "Ozon does not deliver to this phone number: it is not registered in Ozon or is blocked. Enter another number or choose a different delivery method."
-msgstr ""
-
-msgid "Ozon help: warehouses and delivery methods"
-msgstr ""
-
-msgid "Ozon issues keys in the seller account: Settings → API keys. Without keys, pricing and shipments do not work, but pickup points can still be cached."
-msgstr ""
-
-msgid "Ozon pickup point"
-msgstr ""
-
-msgid "Ozon price"
-msgstr ""
-
-msgid "Ozon shipment"
-msgstr ""
-
-msgid "Ozon status"
-msgstr ""
-
-msgid "Ozon will not deliver this order to the selected point: %s"
-msgstr ""
-
-msgid "Ozon: parcel status — %s."
-msgstr ""
-
-msgid "Ozon: pickup points"
-msgstr ""
-
-msgid "Ozon: shipment created. Order %1$s, parcels: %2$s."
-msgstr ""
-
-msgid "Parcel at Ozon"
-msgstr ""
-
-msgid "Parcels at Ozon (%d places)"
-msgstr ""
-
-msgid "Pickup point"
-msgstr ""
-
-msgid "Pickup point not found."
-msgstr ""
-
-msgid "Pickup points"
-msgstr ""
-
-msgid "Place 1"
-msgstr ""
-
-msgid "Refresh pickup points"
-msgstr ""
-
-msgid "Save"
-msgstr ""
-
+#: includes/class-woo-ozon-checkout.php:83
 msgid "Searching for pickup points…"
 msgstr ""
 
-msgid "Seller API documentation"
+#: includes/class-woo-ozon-checkout.php:84
+msgid "No pickup points found. Try another city."
 msgstr ""
 
-msgid "Seller account"
+#: includes/class-woo-ozon-checkout.php:85
+msgid "Could not load the pickup point list."
 msgstr ""
 
-msgid "Seller account → API keys"
+#: includes/class-woo-ozon-checkout.php:86
+msgid "Calculating delivery…"
 msgstr ""
 
-msgid "Settings"
+#. translators: %s: сумма доставки.
+#: includes/class-woo-ozon-checkout.php:88
+#, php-format
+msgid "Ozon delivery: %s"
 msgstr ""
 
-msgid "Settings saved."
+#. translators: %s: текст ошибки от Ozon.
+#: includes/class-woo-ozon-checkout.php:90
+#, php-format
+msgid "Ozon could not calculate delivery: %s"
 msgstr ""
 
-msgid "Shipment created."
+#: includes/class-woo-ozon-checkout.php:91
+#: includes/class-woo-ozon-quote.php:106
+msgid "Enter a phone number: Ozon calculates delivery by the recipient phone number."
 msgstr ""
 
-msgid "Tax"
+#: includes/class-woo-ozon-checkout.php:92
+msgid "City is not set"
 msgstr ""
 
-msgid "Taxable"
-msgstr ""
-
-msgid "The cart is empty."
-msgstr ""
-
-msgid "The cart is not available."
-msgstr ""
-
+#: includes/class-woo-ozon-checkout.php:93
 msgid "The city has changed — choose a pickup point again."
 msgstr ""
 
-msgid "The customer has to choose a pickup point first."
-msgstr ""
-
-msgid "The delivery price does not match the selected point. Reload the page and choose a point again."
-msgstr ""
-
+#: includes/class-woo-ozon-checkout.php:94
 msgid "The map failed to load. Choose a pickup point from the list."
 msgstr ""
 
-msgid "The order has no Ozon pickup point."
+#: includes/class-woo-ozon-checkout.php:153
+msgid "Choose a point on the map"
 msgstr ""
 
-msgid "The pickup point is not in the cache or has no delivery method."
+#: includes/class-woo-ozon-checkout.php:171
+msgid "Close the map"
 msgstr ""
 
+#: includes/class-woo-ozon-checkout.php:261
+msgid "Choose an Ozon pickup point."
+msgstr ""
+
+#: includes/class-woo-ozon-checkout.php:270
+msgid "The delivery price does not match the selected point. Reload the page and choose a point again."
+msgstr ""
+
+#: includes/class-woo-ozon-checkout.php:278
 msgid "This pickup point is no longer available, choose another one."
 msgstr ""
 
-msgid "Title"
+#: includes/class-woo-ozon-checkout.php:325
+#: includes/class-woo-ozon-checkout.php:343
+#: includes/class-woo-ozon-shipping-method.php:45
+#: includes/class-woo-ozon-shipping-method.php:77
+msgid "Ozon pickup point"
 msgstr ""
 
-msgid "Too many price requests. Please wait a couple of minutes."
+#: includes/class-woo-ozon-order.php:94
+#: sovetov-ozon-pickup-points.php:368
+msgid "Every 30 minutes"
 msgstr ""
 
-msgid "Where to get keys and delivery settings:"
+#: includes/class-woo-ozon-order.php:111
+#: includes/class-woo-ozon-shipping-method.php:29
+msgid "Ozon"
 msgstr ""
 
-msgid "Without a key the map at checkout will not open, and points can only be picked from the list."
-msgstr ""
-
+#: includes/class-woo-ozon-order.php:132
+#: includes/class-woo-ozon-order.php:218
+#: includes/class-woo-ozon-places-ui.php:143
+#: includes/class-woo-ozon-places-ui.php:253
+#: sovetov-ozon-pickup-points.php:178
 msgid "You do not have permission to do this."
 msgstr ""
 
+#: includes/class-woo-ozon-order.php:146
+msgid "Pickup point"
+msgstr ""
+
+#: includes/class-woo-ozon-order.php:147
 msgid "not selected"
+msgstr ""
+
+#: includes/class-woo-ozon-order.php:153
+msgid "Ozon shipment"
+msgstr ""
+
+#. translators: %d: количество посылок
+#: includes/class-woo-ozon-order.php:163
+#, php-format
+msgid "Parcels at Ozon (%d places)"
+msgstr ""
+
+#: includes/class-woo-ozon-order.php:164
+msgid "Parcel at Ozon"
+msgstr ""
+
+#: includes/class-woo-ozon-order.php:180
+msgid "Ozon status"
+msgstr ""
+
+#: includes/class-woo-ozon-order.php:188
+#: includes/class-woo-ozon-shipping-method.php:154
+msgid "Ozon price"
+msgstr ""
+
+#: includes/class-woo-ozon-order.php:197
+msgid "The customer has to choose a pickup point first."
+msgstr ""
+
+#: includes/class-woo-ozon-order.php:209
+msgid "Create an Ozon shipment"
+msgstr ""
+
+#: includes/class-woo-ozon-order.php:227
+#: includes/class-woo-ozon-places-ui.php:263
+msgid "Order not found."
+msgstr ""
+
+#: includes/class-woo-ozon-order.php:285
+msgid "The order has no Ozon pickup point."
+msgstr ""
+
+#: includes/class-woo-ozon-order.php:293
+msgid "The pickup point is not in the cache or has no delivery method."
+msgstr ""
+
+#: includes/class-woo-ozon-order.php:308
+msgid "Place 1"
+msgstr ""
+
+#. translators: 1: номер заказа, 2: номер места
+#: includes/class-woo-ozon-order.php:337
+#, php-format
+msgid "Order #%1$s, place %2$d"
+msgstr ""
+
+#. translators: 1: номер заявки Ozon, 2: номера посылок
+#: includes/class-woo-ozon-order.php:387
+#, php-format
+msgid "Ozon: shipment created. Order %1$s, parcels: %2$s."
+msgstr ""
+
+#: includes/class-woo-ozon-order.php:395
+msgid "Shipment created."
+msgstr ""
+
+#. translators: %s — статус Ozon
+#: includes/class-woo-ozon-order.php:529
+#, php-format
+msgid "Ozon: parcel status — %s."
+msgstr ""
+
+#: includes/class-woo-ozon-places-ui.php:39
+msgid "Shipment: places"
+msgstr ""
+
+#: includes/class-woo-ozon-places-ui.php:174
+msgid "Drag items from one box to another. An empty box is removed on save. If an item has more than one unit, you will be asked how many to move."
+msgstr ""
+
+#. translators: %d — номер места
+#: includes/class-woo-ozon-places-ui.php:197
+#: includes/class-woo-ozon-places-ui.php:305
+#, php-format
+msgid "Place %d"
+msgstr ""
+
+#: includes/class-woo-ozon-places-ui.php:202
+msgid "Remove"
+msgstr ""
+
+#: includes/class-woo-ozon-places-ui.php:205
+msgid "Size, cm"
+msgstr ""
+
+#: includes/class-woo-ozon-places-ui.php:214
+msgid "Weight:"
+msgstr ""
+
+#: includes/class-woo-ozon-places-ui.php:214
+msgid "g"
+msgstr ""
+
+#: includes/class-woo-ozon-places-ui.php:226
+msgid "Not packed"
+msgstr ""
+
+#: includes/class-woo-ozon-places-ui.php:234
+msgid "Everything is packed. Drop an item here to take it out of a place."
+msgstr ""
+
+#: includes/class-woo-ozon-places-ui.php:241
+msgid "Save places"
+msgstr ""
+
+#: includes/class-woo-ozon-places-ui.php:242
+msgid "Pack again"
+msgstr ""
+
+#: includes/class-woo-ozon-places.php:381
+msgid "Boxes"
+msgstr ""
+
+#: includes/class-woo-ozon-places.php:463
+msgid "Boxes for packing"
+msgstr ""
+
+#: includes/class-woo-ozon-places.php:466
+msgid "Packing goes by capacity and weight: the smallest box that fits the rest of the order is used. Capacity is how many items fit in the box."
+msgstr ""
+
+#: includes/class-woo-ozon-places.php:475
+msgid "Name"
+msgstr ""
+
+#: includes/class-woo-ozon-places.php:476
+msgid "Length, mm"
+msgstr ""
+
+#: includes/class-woo-ozon-places.php:477
+msgid "Width, mm"
+msgstr ""
+
+#: includes/class-woo-ozon-places.php:478
+msgid "Height, mm"
+msgstr ""
+
+#: includes/class-woo-ozon-places.php:479
+msgid "Max weight, g"
+msgstr ""
+
+#: includes/class-woo-ozon-places.php:480
+msgid "Capacity, items"
+msgstr ""
+
+#: includes/class-woo-ozon-places.php:516
+msgid "Save boxes"
+msgstr ""
+
+#: includes/class-woo-ozon-quote.php:89
+msgid "Too many price requests. Please wait a couple of minutes."
+msgstr ""
+
+#: includes/class-woo-ozon-quote.php:95
+msgid "The cart is not available."
+msgstr ""
+
+#: includes/class-woo-ozon-quote.php:102
+msgid "No pickup point selected."
+msgstr ""
+
+#: includes/class-woo-ozon-quote.php:112
+msgid "Pickup point not found."
+msgstr ""
+
+#: includes/class-woo-ozon-quote.php:116
+msgid "The cart is empty."
+msgstr ""
+
+#: includes/class-woo-ozon-quote.php:329
+msgid "Ozon does not deliver to this phone number: it is not registered in Ozon or is blocked. Enter another number or choose a different delivery method."
+msgstr ""
+
+#: includes/class-woo-ozon-quote.php:333
+msgid "Ozon did not return a delivery price. Try another point or choose a different delivery method."
+msgstr ""
+
+#. translators: %s: причина отказа от Ozon
+#: includes/class-woo-ozon-quote.php:338
+#, php-format
+msgid "Ozon will not deliver this order to the selected point: %s"
+msgstr ""
+
+#: includes/class-woo-ozon-shipping-method.php:30
+msgid "Delivery to Ozon pickup points. Ozon calculates the price after a pickup point is chosen."
+msgstr ""
+
+#: includes/class-woo-ozon-shipping-method.php:42
+msgid "Title"
+msgstr ""
+
+#: includes/class-woo-ozon-shipping-method.php:44
+msgid "How the method is named at checkout."
+msgstr ""
+
+#: includes/class-woo-ozon-shipping-method.php:49
+msgid "Tax"
+msgstr ""
+
+#: includes/class-woo-ozon-shipping-method.php:53
+msgid "Taxable"
+msgstr ""
+
+#: includes/class-woo-ozon-shipping-method.php:54
+msgid "Not taxable"
+msgstr ""
+
+#: includes/class-woo-ozon-shipping-method.php:58
+msgid "Free from amount, ₽"
+msgstr ""
+
+#: includes/class-woo-ozon-shipping-method.php:61
+msgid "0: free delivery is disabled."
+msgstr ""
+
+#: includes/class-woo-ozon-shipping-method.php:65
+msgid "Markup, ₽"
+msgstr ""
+
+#: includes/class-woo-ozon-shipping-method.php:68
+msgid "Added to the rate: packaging, handling."
+msgstr ""
+
+#. translators: %s: название способа доставки
+#: includes/class-woo-ozon-shipping-method.php:126
+#, php-format
+msgid "%s (price is confirmed after a pickup point is chosen)"
+msgstr ""
+
+#: includes/class-woo-ozon-shipping-method.php:132
+msgid "Order weight"
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:106
+#: sovetov-ozon-pickup-points.php:107
+msgid "Ozon Delivery"
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:192
+msgid "Settings"
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:196
+msgid "Ozon: pickup points"
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:223
+msgid "Client ID"
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:224
+msgid "Client Secret"
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:225
+msgid "Default weight, g"
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:226
+msgid "Default length, mm"
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:227
+msgid "Default width, mm"
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:228
+msgid "Default height, mm"
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:229
+msgid "Delivery markup, %"
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:236
+msgid "Settings saved."
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:244
+msgid "Ozon issues keys in the seller account: Settings → API keys. Without keys, pricing and shipments do not work, but pickup points can still be cached."
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:250
+msgid "Where to get keys and delivery settings:"
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:254
+msgid "Seller account → API keys"
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:260
+msgid "Seller account"
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:266
+msgid "Ozon help: warehouses and delivery methods"
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:271
+msgid "Seller API documentation"
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:292
+msgid "Without a key the map at checkout will not open, and points can only be picked from the list."
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:294
+msgid "Get a JavaScript API and Geocoder key"
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:302
+msgid "Save"
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:305
+msgid "Pickup points"
+msgstr ""
+
+#. translators: %d — количество пунктов в кэше
+#: sovetov-ozon-pickup-points.php:310
+#, php-format
+msgid "Cached: %d points."
+msgstr ""
+
+#: sovetov-ozon-pickup-points.php:318
+msgid "Refresh pickup points"
 msgstr ""

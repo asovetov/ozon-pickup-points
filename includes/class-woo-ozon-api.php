@@ -396,47 +396,6 @@ class Woo_Ozon_Api {
 	}
 
 	/**
-	 * Этикетка по посылкам. Ozon отдаёт PDF в base64 или ссылкой.
-	 *
-	 * @param array<int, string> $posting_numbers Номера посылок.
-	 * @return array<string, mixed>
-	 */
-	public static function package_label( array $posting_numbers ): array {
-		return self::post(
-			'/v1/posting/fbs/package-label',
-			array( 'posting_number' => array_values( array_map( 'strval', $posting_numbers ) ) )
-		);
-	}
-
-	/**
-	 * Причины отмены, доступные продавцу.
-	 *
-	 * @return array<string, mixed>
-	 */
-	public static function cancel_reasons(): array {
-		return self::post( '/v1/posting/fbs/cancel-reason/list', array() );
-	}
-
-	/**
-	 * Отмена посылки.
-	 *
-	 * @param string $posting_number Номер посылки.
-	 * @param int    $reason_id      Причина отмены.
-	 * @param string $comment        Комментарий.
-	 * @return array<string, mixed>
-	 */
-	public static function cancel_posting( string $posting_number, int $reason_id, string $comment = '' ): array {
-		return self::post(
-			'/v1/posting/fbs/cancel',
-			array(
-				'cancel_reason_id'      => $reason_id,
-				'cancel_reason_message' => $comment,
-				'posting_number'        => $posting_number,
-			)
-		);
-	}
-
-	/**
 	 * Объект посылки для расчёта и создания заявки.
 	 *
 	 * @param int    $request_id         Номер посылки в заявке.

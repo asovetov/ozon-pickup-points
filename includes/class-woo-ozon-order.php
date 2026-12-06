@@ -78,8 +78,6 @@ class Woo_Ozon_Order {
 	public static function init(): void {
 		add_action( 'add_meta_boxes', array( __CLASS__, 'add_meta_box' ) );
 		add_action( 'admin_post_woo_ozon_create', array( __CLASS__, 'handle_create' ) );
-		add_action( 'admin_post_woo_ozon_label', array( __CLASS__, 'handle_label' ) );
-		add_action( 'admin_post_woo_ozon_cancel', array( __CLASS__, 'handle_cancel' ) );
 		add_action( self::CRON_HOOK, array( __CLASS__, 'sync_statuses' ) );
 		add_filter( 'cron_schedules', array( __CLASS__, 'add_schedule' ) );
 	}
@@ -173,44 +171,7 @@ class Woo_Ozon_Order {
 
 				echo '</p>';
 
-				$label_url = wp_nonce_url(
-					admin_url( 'admin-post.php?action=woo_ozon_label&order_id=' . $order->get_id() ),
-					'woo_ozon_label_' . $order->get_id()
-				);
 
-				printf(
-					'<p><a class="button" href="%s">%s</a></p>',
-					esc_url( $label_url ),
-					esc_html__( 'Download label', 'sovetov-ozon-pickup-points' )
-				);
-
-				$reasons = self::cancel_reasons_cached();
-
-				if ( ! empty( $reasons ) ) {
-					echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
-					wp_nonce_field( 'woo_ozon_cancel_' . $order->get_id() );
-					echo '<input type="hidden" name="action" value="woo_ozon_cancel" />';
-					printf( '<input type="hidden" name="order_id" value="%d" />', (int) $order->get_id() );
-					printf( '<input type="hidden" name="posting_number" value="%s" />', esc_attr( (string) $numbers[0] ) );
-
-					echo '<p><label for="woo-ozon-reason">' . esc_html__( 'Cancel shipment', 'sovetov-ozon-pickup-points' ) . '</label><br>';
-					echo '<select id="woo-ozon-reason" name="reason_id">';
-
-					foreach ( $reasons as $reason_id => $reason_label ) {
-						printf( '<option value="%d">%s</option>', (int) $reason_id, esc_html( $reason_label ) );
-					}
-
-					echo '</select></p>';
-					printf(
-						'<p><input type="text" name="comment" class="regular-text" placeholder="%s" /></p>',
-						esc_attr__( 'Comment', 'sovetov-ozon-pickup-points' )
-					);
-					printf(
-						'<p><button type="submit" class="button button-link-delete">%s</button></p>',
-						esc_html__( 'Cancel at Ozon', 'sovetov-ozon-pickup-points' )
-					);
-					echo '</form>';
-				}
 			}
 
 			if ( '' !== $status ) {
@@ -570,159 +531,6 @@ class Woo_Ozon_Order {
 				)
 			);
 		}
-	}
-
-	/**
-	 * Причины отмены с кэшем на час: список меняется редко.
-	 *
-	 * @return array<int, string>
-	 */
-	public static function cancel_reasons_cached(): array {
-		$cached = get_transient( 'woo_ozon_cancel_reasons' );
-
-		if ( is_array( $cached ) ) {
-			return $cached;
-		}
-
-		$result = Woo_Ozon_Api::cancel_reasons();
-
-		if ( empty( $result['ok'] ) ) {
-			return array();
-		}
-
-		$reasons = array();
-		$rows    = $result['data']['result'] ?? array();
-
-		foreach ( (array) $rows as $row ) {
-			$id   = (int) ( $row['id'] ?? $row['cancel_reason_id'] ?? 0 );
-			$name = (string) ( $row['name'] ?? $row['cancel_reason'] ?? '' );
-
-			if ( $id > 0 && '' !== $name ) {
-				$reasons[ $id ] = $name;
-			}
-		}
-
-		set_transient( 'woo_ozon_cancel_reasons', $reasons, HOUR_IN_SECONDS );
-
-		return $reasons;
-	}
-
-	/**
-	 * Отдаёт PDF этикетки в браузер.
-	 */
-	public static function handle_label(): void {
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_die( esc_html__( 'You do not have permission to do this.', 'sovetov-ozon-pickup-points' ) );
-		}
-
-		$order_id = isset( $_GET['order_id'] ) ? absint( wp_unslash( $_GET['order_id'] ) ) : 0;
-
-		check_admin_referer( 'woo_ozon_label_' . $order_id );
-
-		$order = wc_get_order( $order_id );
-
-		if ( ! $order instanceof WC_Order ) {
-			wp_die( esc_html__( 'Order not found.', 'sovetov-ozon-pickup-points' ) );
-		}
-
-		$numbers = (array) $order->get_meta( self::META_POSTINGS );
-
-		if ( empty( $numbers ) ) {
-			$single = (string) $order->get_meta( self::META_POSTING_NUMBER );
-
-			if ( '' !== $single ) {
-				$numbers = array( $single );
-			}
-		}
-
-		if ( empty( $numbers ) ) {
-			wp_die( esc_html__( 'This order has no Ozon parcels yet.', 'sovetov-ozon-pickup-points' ) );
-		}
-
-		$result = Woo_Ozon_Api::package_label( $numbers );
-
-		if ( empty( $result['ok'] ) ) {
-			wp_die( esc_html( (string) ( $result['message'] ?? __( 'Ozon did not return a label.', 'sovetov-ozon-pickup-points' ) ) ) );
-		}
-
-		$data    = (array) ( $result['data'] ?? array() );
-		$content = (string) ( $data['result']['file_content'] ?? $data['file_content'] ?? '' );
-		$url     = (string) ( $data['result']['file_url'] ?? $data['file_url'] ?? '' );
-
-		if ( '' !== $url ) {
-			wp_safe_redirect( esc_url_raw( $url ) );
-			exit;
-		}
-
-		if ( '' === $content ) {
-			wp_die( esc_html__( 'Ozon returned an empty label.', 'sovetov-ozon-pickup-points' ) );
-		}
-
-		$pdf = base64_decode( $content, true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
-
-		if ( false === $pdf ) {
-			wp_die( esc_html__( 'Ozon returned a broken label.', 'sovetov-ozon-pickup-points' ) );
-		}
-
-		nocache_headers();
-		header( 'Content-Type: application/pdf' );
-		header( 'Content-Disposition: inline; filename="ozon-label-' . (int) $order_id . '.pdf"' );
-		header( 'Content-Length: ' . strlen( $pdf ) );
-
-		echo $pdf; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- бинарный PDF.
-		exit;
-	}
-
-	/**
-	 * Отменяет посылку в Ozon.
-	 */
-	public static function handle_cancel(): void {
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_die( esc_html__( 'You do not have permission to do this.', 'sovetov-ozon-pickup-points' ) );
-		}
-
-		$order_id = isset( $_POST['order_id'] ) ? absint( wp_unslash( $_POST['order_id'] ) ) : 0;
-
-		check_admin_referer( 'woo_ozon_cancel_' . $order_id );
-
-		$order = wc_get_order( $order_id );
-
-		if ( ! $order instanceof WC_Order ) {
-			wp_die( esc_html__( 'Order not found.', 'sovetov-ozon-pickup-points' ) );
-		}
-
-		$posting = isset( $_POST['posting_number'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['posting_number'] ) ) : '';
-		$reason  = isset( $_POST['reason_id'] ) ? absint( wp_unslash( $_POST['reason_id'] ) ) : 0;
-		$comment = isset( $_POST['comment'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['comment'] ) ) : '';
-
-		if ( '' === $posting || $reason <= 0 ) {
-			wp_safe_redirect( admin_url( 'post.php?post=' . $order_id . '&action=edit&woo_ozon=cancel-error' ) );
-			exit;
-		}
-
-		$result = Woo_Ozon_Api::cancel_posting( $posting, $reason, $comment );
-
-		$order->add_order_note(
-			$result['ok']
-				? sprintf(
-					/* translators: %s — номер посылки */
-					__( 'Ozon: parcel %s cancelled.', 'sovetov-ozon-pickup-points' ),
-					$posting
-				)
-				: sprintf(
-					/* translators: 1: номер посылки, 2: причина ошибки */
-					__( 'Ozon: parcel %1$s was not cancelled — %2$s', 'sovetov-ozon-pickup-points' ),
-					$posting,
-					(string) ( $result['message'] ?? '' )
-				)
-		);
-
-		wp_safe_redirect(
-			admin_url(
-				'post.php?post=' . $order_id . '&action=edit&woo_ozon=' . ( $result['ok'] ? 'cancelled' : 'cancel-error' )
-			)
-		);
-		exit;
 	}
 
 }

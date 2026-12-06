@@ -18,14 +18,6 @@
 		}
 	}
 
-	function makeRow(source, qty) {
-		var row = source.cloneNode(true);
-		row.setAttribute('draggable', 'true');
-		setQty(row, qty);
-
-		return row;
-	}
-
 	function bindRow(row) {
 		row.addEventListener('dragstart', function (event) {
 			event.dataTransfer.setData('text/plain', '');
@@ -58,7 +50,6 @@
 			var qty = qtyOf(source);
 			var move = qty;
 
-			// Часть количества: спрашиваем, сколько штук перенести.
 			if (qty > 1) {
 				var answer = window.prompt('Сколько штук перенести? (1–' + qty + ')', String(qty));
 				move = parseInt(answer || '0', 10);
@@ -74,7 +65,10 @@
 			}
 
 			setQty(source, qty - move);
-			var copy = makeRow(source, move);
+
+			var copy = source.cloneNode(true);
+			copy.setAttribute('draggable', 'true');
+			setQty(copy, move);
 			bindRow(copy);
 			list.appendChild(copy);
 		});
@@ -85,28 +79,15 @@
 		root.querySelectorAll('.woo-ozon-item').forEach(bindRow);
 	}
 
-	function templatePlace() {
-		var place = document.createElement('div');
-		place.className = 'woo-ozon-place';
-		place.innerHTML =
-			'<div class="woo-ozon-place-head">' +
-			'<input type="text" class="woo-ozon-place-label" value="Box" /> ' +
-			'<button type="button" class="button-link woo-ozon-place-remove">Удалить</button>' +
-			'</div>' +
-			'<div class="woo-ozon-place-size">' +
-			'<label>L <input type="number" min="1" class="woo-ozon-l" value="200" /></label> ' +
-			'<label>W <input type="number" min="1" class="woo-ozon-w" value="200" /></label> ' +
-			'<label>H <input type="number" min="1" class="woo-ozon-h" value="100" /></label>' +
-			'</div>' +
-			'<ul class="woo-ozon-items"></ul>';
-
-		return place;
-	}
-
 	function serialize(root) {
 		var places = [];
 
 		root.querySelectorAll('.woo-ozon-place').forEach(function (place) {
+			// Карточка «Не разложено» не сохраняется: её содержимое остаётся за бортом.
+			if (place.dataset.place === 'unplaced') {
+				return;
+			}
+
 			var items = [];
 
 			place.querySelectorAll('.woo-ozon-item').forEach(function (row) {
@@ -124,7 +105,6 @@
 			}
 
 			places.push({
-				label: place.querySelector('.woo-ozon-place-label').value || 'Box',
 				length: parseInt(place.querySelector('.woo-ozon-l').value || '0', 10) || 0,
 				width: parseInt(place.querySelector('.woo-ozon-w').value || '0', 10) || 0,
 				height: parseInt(place.querySelector('.woo-ozon-h').value || '0', 10) || 0,
@@ -145,19 +125,13 @@
 
 		bindPlaces(root);
 
-		var add = document.getElementById('woo-ozon-add-place');
-
-		if (add) {
-			add.addEventListener('click', function () {
-				var place = templatePlace();
-				root.appendChild(place);
-				bindPlaces(place);
-			});
-		}
-
 		root.addEventListener('click', function (event) {
 			if (event.target.classList.contains('woo-ozon-place-remove')) {
-				event.target.closest('.woo-ozon-place').remove();
+				var card = event.target.closest('.woo-ozon-place');
+
+				if (card) {
+					card.remove();
+				}
 			}
 		});
 
