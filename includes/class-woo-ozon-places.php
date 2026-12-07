@@ -317,7 +317,7 @@ class Woo_Ozon_Places {
 
 		while ( ! empty( $units ) ) {
 			$unit = array_shift( $units );
-			$box  = self::box_for_unit( $boxes, $unit );
+			$box  = self::box_for_unit( $boxes, $unit, count( $units ) + 1 );
 
 			// Ни одна коробка не подходит по габаритам: товар едет в своей упаковке.
 			if ( null === $box ) {
@@ -333,14 +333,14 @@ class Woo_Ozon_Places {
 				'max_weight_g' => (int) $box['max_weight_g'],
 				'weight_g'     => (int) $unit['weight_g'],
 				'items'        => array( self::unit_to_item( $unit ) ),
-				'stack_h'      => $unit['dims'][2] ?? 0,
-				'footprint'    => $unit['dims'] ? array( $unit['dims'][0], $unit['dims'][1] ) : array( 0, 0 ),
 			);
 
 			$taken = 1;
+			// Сколько единиц кладём в коробку: так, как настроил магазин.
+			$limit = max( 1, (int) $box['capacity'] );
 
 			foreach ( $units as $index => $next ) {
-				if ( $taken >= (int) $box['capacity'] ) {
+				if ( $taken >= $limit ) {
 					break;
 				}
 
@@ -348,7 +348,7 @@ class Woo_Ozon_Places {
 					continue;
 				}
 
-				if ( ! self::fits_in( $box, $place, $next ) ) {
+				if ( ! self::fits_in( $box, $next ) ) {
 					continue;
 				}
 
@@ -356,7 +356,6 @@ class Woo_Ozon_Places {
 
 				$place['weight_g'] += (int) $next['weight_g'];
 				$place['items'][]   = self::unit_to_item( $next );
-				$place['stack_h']  += (int) ( $next['dims'][2] ?? 0 );
 				++$taken;
 			}
 
@@ -426,25 +425,41 @@ class Woo_Ozon_Places {
 	 * @param array<string, mixed>             $unit  Единица товара.
 	 * @return array<string, mixed>|null
 	 */
-	private static function box_for_unit( array $boxes, array $unit ): ?array {
+	private static function box_for_unit( array $boxes, array $unit, int $remaining ): ?array {
+		$candidates = array();
+
 		foreach ( $boxes as $box ) {
 			if ( (int) $box['max_weight_g'] < (int) $unit['weight_g'] ) {
 				continue;
 			}
 
-			if ( empty( $unit['dims'] ) ) {
-				return $box;
+			if ( ! self::fits_in( $box, $unit ) ) {
+				continue;
 			}
 
-			$box_dims = self::sorted_dims( (int) $box['length'], (int) $box['width'], (int) $box['height'] );
-			$dims     = $unit['dims'];
+			$candidates[] = $box;
+		}
 
-			if ( $dims[0] <= $box_dims[0] && $dims[1] <= $box_dims[1] && $dims[2] <= $box_dims[2] ) {
+		if ( empty( $candidates ) ) {
+			return null;
+		}
+
+		// Самая маленькая коробка, в которую влезает весь остаток.
+		foreach ( $candidates as $box ) {
+			if ( (int) $box['capacity'] >= $remaining ) {
 				return $box;
 			}
 		}
 
-		return null;
+		// Иначе — самая ёмкая из подходящих по габаритам.
+		usort(
+			$candidates,
+			static function ( $a, $b ) {
+				return (int) $b['capacity'] <=> (int) $a['capacity'];
+			}
+		);
+
+		return $candidates[0];
 	}
 
 	/**
@@ -455,23 +470,15 @@ class Woo_Ozon_Places {
 	 * @param array<string, mixed> $unit  Единица товара.
 	 * @return bool
 	 */
-	private static function fits_in( array $box, array $place, array $unit ): bool {
+	private static function fits_in( array $box, array $unit ): bool {
 		if ( empty( $unit['dims'] ) ) {
 			return true;
 		}
 
 		$box_dims = self::sorted_dims( (int) $box['length'], (int) $box['width'], (int) $box['height'] );
 		$dims     = $unit['dims'];
-		$fp       = $place['footprint'];
 
-		$footprint_l = max( (int) $fp[0], (int) $dims[0] );
-		$footprint_w = max( (int) $fp[1], (int) $dims[1] );
-
-		if ( $footprint_l > $box_dims[0] || $footprint_w > $box_dims[1] ) {
-			return false;
-		}
-
-		return (int) $place['stack_h'] + (int) $dims[2] <= $box_dims[2];
+		return $dims[0] <= $box_dims[0] && $dims[1] <= $box_dims[1] && $dims[2] <= $box_dims[2];
 	}
 
 	/**

@@ -189,9 +189,10 @@ class Woo_Ozon_Places_Ui {
 			<div class="woo-ozon-places" id="woo-ozon-places">
 				<?php foreach ( $places as $index => $place ) : ?>
 					<?php
-					$length_cm = (int) round( ( (int) ( $place['length'] ?? 0 ) ) / 10 );
-					$width_cm  = (int) round( ( (int) ( $place['width'] ?? 0 ) ) / 10 );
-					$height_cm = (int) round( ( (int) ( $place['height'] ?? 0 ) ) / 10 );
+					// Показываем целыми сантиметрами, округляя вверх: 6,5 см — это 7 см коробки.
+					$length_cm = (int) ceil( ( (int) ( $place['length'] ?? 0 ) ) / 10 );
+					$width_cm  = (int) ceil( ( (int) ( $place['width'] ?? 0 ) ) / 10 );
+					$height_cm = (int) ceil( ( (int) ( $place['height'] ?? 0 ) ) / 10 );
 					$weight    = (int) ( $place['weight_g'] ?? 0 );
 					?>
 					<div class="woo-ozon-place" data-place="<?php echo esc_attr( (string) $index ); ?>">
@@ -210,11 +211,11 @@ class Woo_Ozon_Places_Ui {
 
 						<div class="woo-ozon-place-meta"><?php esc_html_e( 'Size, cm', 'sovetov-ozon-pickup-points' ); ?></div>
 						<div class="woo-ozon-place-size">
-							<input type="number" min="1" class="woo-ozon-l" value="<?php echo esc_attr( (string) $length_cm ); ?>" />
+							<input type="number" min="1" step="1" class="woo-ozon-l" value="<?php echo esc_attr( (string) $length_cm ); ?>" />
 							<span>×</span>
-							<input type="number" min="1" class="woo-ozon-w" value="<?php echo esc_attr( (string) $width_cm ); ?>" />
+							<input type="number" min="1" step="1" class="woo-ozon-w" value="<?php echo esc_attr( (string) $width_cm ); ?>" />
 							<span>×</span>
-							<input type="number" min="1" class="woo-ozon-h" value="<?php echo esc_attr( (string) $height_cm ); ?>" />
+							<input type="number" min="1" step="1" class="woo-ozon-h" value="<?php echo esc_attr( (string) $height_cm ); ?>" />
 						</div>
 
 						<div class="woo-ozon-place-meta">

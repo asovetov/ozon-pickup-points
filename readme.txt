@@ -4,7 +4,7 @@ Tags: woocommerce, shipping, ozon, delivery, pickup points
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.6.2
+Stable tag: 0.6.7
 License: GPLv3 or later
 Requires Plugins: woocommerce
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -82,6 +82,11 @@ This plugin talks to two third-party services. Both are operated by their owners
 * Privacy policy: https://yandex.ru/legal/confidential/
 
 == Changelog ==
+
+= 0.6.7 =
+* Fixed: a box is now chosen by how many units are left, not for a single unit. Eight identical spools go into one box again instead of eight.
+* Fixed: box capacity from the settings is the source of truth for how many units fit; product dimensions are only used to decide whether an item fits a box at all.
+* Fixed: fractional centimetres were lost on save — sizes are shown rounded up (6.5 cm becomes 7 cm).
 
 = 0.6.2 =
 * Fixed: saving the places did nothing on stores with HPOS enabled, because the form was nested inside the order form and the browser dropped it. Saving now goes through a background request.
