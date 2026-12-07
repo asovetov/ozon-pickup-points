@@ -4,7 +4,7 @@ Tags: woocommerce, shipping, ozon, delivery, pickup points
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.6.1
+Stable tag: 0.6.2
 License: GPLv3 or later
 Requires Plugins: woocommerce
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -82,6 +82,13 @@ This plugin talks to two third-party services. Both are operated by their owners
 * Privacy policy: https://yandex.ru/legal/confidential/
 
 == Changelog ==
+
+= 0.6.2 =
+* Fixed: saving the places did nothing on stores with HPOS enabled, because the form was nested inside the order form and the browser dropped it. Saving now goes through a background request.
+* Fixed: packing ignored product dimensions and put every item into a small spool box. Boxes are now chosen by size, weight and capacity.
+* Added: an item that fits no box stays in its own packaging, sized from the product dimensions.
+* Fixed: after saving, the page returned to the wrong address on HPOS stores.
+* Fixed: dragging the last item out of a place now works — the whole place card accepts the drop, not just its list.
 
 = 0.6.1 =
 * Fixed: the settings tabs ("Boxes" and others) linked to the old page address and ended with "you do not have access to this page".

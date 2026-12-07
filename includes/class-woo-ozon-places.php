@@ -286,6 +286,7 @@ class Woo_Ozon_Places {
 
 			$qty    = max( 1, (int) $item->get_quantity() );
 			$weight = self::product_weight( $product );
+			$dims   = self::product_dims( $product );
 
 			for ( $i = 0; $i < $qty; $i++ ) {
 				$units[] = array(
@@ -293,6 +294,7 @@ class Woo_Ozon_Places {
 					'product_id'   => (int) $product->get_id(),
 					'variation_id' => (int) $item->get_variation_id(),
 					'weight_g'     => $weight,
+					'dims'         => $dims,
 				);
 			}
 		}
@@ -303,51 +305,62 @@ class Woo_Ozon_Places {
 
 		$boxes = self::boxes();
 
-		// От маленькой коробки к большой: так первая же подходящая — самая экономная.
+		// От маленькой коробки к большой: первая подходящая — самая экономная.
 		usort(
 			$boxes,
 			static function ( $a, $b ) {
-				return $a['capacity'] <=> $b['capacity'];
+				return self::volume( $a ) <=> self::volume( $b );
 			}
 		);
 
 		$places = array();
 
 		while ( ! empty( $units ) ) {
-			$box = self::pick_box( $boxes, count( $units ) );
+			$unit = array_shift( $units );
+			$box  = self::box_for_unit( $boxes, $unit );
+
+			// Ни одна коробка не подходит по габаритам: товар едет в своей упаковке.
+			if ( null === $box ) {
+				$places[] = self::own_package( $unit );
+				continue;
+			}
 
 			$place = array(
 				'label'        => 'Box ' . $box['name'],
-				'length'       => $box['length'],
-				'width'        => $box['width'],
-				'height'       => $box['height'],
-				'max_weight_g' => $box['max_weight_g'],
-				'weight_g'     => 0,
-				'items'        => array(),
+				'length'       => (int) $box['length'],
+				'width'        => (int) $box['width'],
+				'height'       => (int) $box['height'],
+				'max_weight_g' => (int) $box['max_weight_g'],
+				'weight_g'     => (int) $unit['weight_g'],
+				'items'        => array( self::unit_to_item( $unit ) ),
+				'stack_h'      => $unit['dims'][2] ?? 0,
+				'footprint'    => $unit['dims'] ? array( $unit['dims'][0], $unit['dims'][1] ) : array( 0, 0 ),
 			);
 
-			$taken = 0;
+			$taken = 1;
 
-			while ( $taken < $box['capacity'] && ! empty( $units ) ) {
-				$unit = $units[0];
-
-				if ( $place['weight_g'] + $unit['weight_g'] > $box['max_weight_g'] && $taken > 0 ) {
+			foreach ( $units as $index => $next ) {
+				if ( $taken >= (int) $box['capacity'] ) {
 					break;
 				}
 
-				array_shift( $units );
+				if ( $place['weight_g'] + (int) $next['weight_g'] > (int) $box['max_weight_g'] ) {
+					continue;
+				}
 
-				$place['weight_g'] += $unit['weight_g'];
-				$place['items'][]   = array(
-					'name'         => $unit['name'],
-					'product_id'   => $unit['product_id'],
-					'variation_id' => $unit['variation_id'],
-					'weight_g'     => $unit['weight_g'],
-					'qty'          => 1,
-				);
-				$taken++;
+				if ( ! self::fits_in( $box, $place, $next ) ) {
+					continue;
+				}
+
+				unset( $units[ $index ] );
+
+				$place['weight_g'] += (int) $next['weight_g'];
+				$place['items'][]   = self::unit_to_item( $next );
+				$place['stack_h']  += (int) ( $next['dims'][2] ?? 0 );
+				++$taken;
 			}
 
+			$units    = array_values( $units );
 			$places[] = $place;
 		}
 
@@ -355,20 +368,146 @@ class Woo_Ozon_Places {
 	}
 
 	/**
-	 * Самая маленькая коробка, вмещающая остаток; иначе самая большая.
+	 * Габариты товара в миллиметрах, по убыванию. null — габариты не заполнены.
 	 *
-	 * @param array<int, array<string, mixed>> $boxes Коробки по возрастанию вместимости.
-	 * @param int                              $left  Сколько единиц осталось.
-	 * @return array<string, mixed>
+	 * @param WC_Product $product Товар.
+	 * @return array<int, int>|null
 	 */
-	public static function pick_box( array $boxes, int $left ): array {
+	public static function product_dims( WC_Product $product ): ?array {
+		$length = (float) $product->get_length();
+		$width  = (float) $product->get_width();
+		$height = (float) $product->get_height();
+
+		if ( $length <= 0 || $width <= 0 || $height <= 0 ) {
+			return null;
+		}
+
+		$unit = (string) get_option( 'woocommerce_dimension_unit', 'cm' );
+
+		$length = (int) round( (float) wc_get_dimension( $length, 'mm', $unit ) );
+		$width  = (int) round( (float) wc_get_dimension( $width, 'mm', $unit ) );
+		$height = (int) round( (float) wc_get_dimension( $height, 'mm', $unit ) );
+
+		$dims = array( $length, $width, $height );
+		rsort( $dims );
+
+		return $dims;
+	}
+
+	/**
+	 * Объём коробки — для сортировки от маленькой к большой.
+	 *
+	 * @param array<string, mixed> $box Коробка.
+	 * @return int
+	 */
+	private static function volume( array $box ): int {
+		return (int) $box['length'] * (int) $box['width'] * (int) $box['height'];
+	}
+
+	/**
+	 * Габариты по убыванию.
+	 *
+	 * @param int $a Сторона.
+	 * @param int $b Сторона.
+	 * @param int $c Сторона.
+	 * @return array<int, int>
+	 */
+	private static function sorted_dims( int $a, int $b, int $c ): array {
+		$dims = array( $a, $b, $c );
+		rsort( $dims );
+
+		return $dims;
+	}
+
+	/**
+	 * Первая по возрастанию объёма коробка, в которую влезает единица товара.
+	 *
+	 * @param array<int, array<string, mixed>> $boxes Коробки.
+	 * @param array<string, mixed>             $unit  Единица товара.
+	 * @return array<string, mixed>|null
+	 */
+	private static function box_for_unit( array $boxes, array $unit ): ?array {
 		foreach ( $boxes as $box ) {
-			if ( $box['capacity'] >= $left ) {
+			if ( (int) $box['max_weight_g'] < (int) $unit['weight_g'] ) {
+				continue;
+			}
+
+			if ( empty( $unit['dims'] ) ) {
+				return $box;
+			}
+
+			$box_dims = self::sorted_dims( (int) $box['length'], (int) $box['width'], (int) $box['height'] );
+			$dims     = $unit['dims'];
+
+			if ( $dims[0] <= $box_dims[0] && $dims[1] <= $box_dims[1] && $dims[2] <= $box_dims[2] ) {
 				return $box;
 			}
 		}
 
-		return $boxes[ count( $boxes ) - 1 ];
+		return null;
+	}
+
+	/**
+	 * Влезает ли следующая единица в коробку рядом с уже положенными.
+	 *
+	 * @param array<string, mixed> $box   Коробка.
+	 * @param array<string, mixed> $place Текущее место.
+	 * @param array<string, mixed> $unit  Единица товара.
+	 * @return bool
+	 */
+	private static function fits_in( array $box, array $place, array $unit ): bool {
+		if ( empty( $unit['dims'] ) ) {
+			return true;
+		}
+
+		$box_dims = self::sorted_dims( (int) $box['length'], (int) $box['width'], (int) $box['height'] );
+		$dims     = $unit['dims'];
+		$fp       = $place['footprint'];
+
+		$footprint_l = max( (int) $fp[0], (int) $dims[0] );
+		$footprint_w = max( (int) $fp[1], (int) $dims[1] );
+
+		if ( $footprint_l > $box_dims[0] || $footprint_w > $box_dims[1] ) {
+			return false;
+		}
+
+		return (int) $place['stack_h'] + (int) $dims[2] <= $box_dims[2];
+	}
+
+	/**
+	 * Место для товара в собственной упаковке.
+	 *
+	 * @param array<string, mixed> $unit Единица товара.
+	 * @return array<string, mixed>
+	 */
+	private static function own_package( array $unit ): array {
+		$dims = $unit['dims'] ?? array( 0, 0, 0 );
+
+		return array(
+			'label'        => __( 'Own packaging', 'sovetov-ozon-pickup-points' ),
+			'length'       => max( 10, (int) $dims[0] + 10 ),
+			'width'        => max( 10, (int) $dims[1] + 10 ),
+			'height'       => max( 10, (int) $dims[2] + 10 ),
+			'max_weight_g' => (int) $unit['weight_g'],
+			'weight_g'     => (int) $unit['weight_g'],
+			'items'        => array( self::unit_to_item( $unit ) ),
+		);
+	}
+
+	/**
+	 * Единица товара в формате позиции места.
+	 *
+	 * @param array<string, mixed> $unit Единица товара.
+	 * @return array<string, mixed>
+	 */
+	private static function unit_to_item( array $unit ): array {
+		return array(
+			'name'         => (string) $unit['name'],
+			'product_id'   => (int) $unit['product_id'],
+			'variation_id' => (int) $unit['variation_id'],
+			'weight_g'     => (int) $unit['weight_g'],
+			'qty'          => 1,
+		);
 	}
 
 	/**

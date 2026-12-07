@@ -6,6 +6,10 @@
  * вес, неразложенные позиции отдельной карточкой. Позиции перетаскиваются
  * мышкой, при переносе части количества спрашиваем, сколько штук.
  *
+ * Важно: здесь НЕ используется <form>. Страница заказа в HPOS сама обёрнута в
+ * форму с id="order", и вложенная форма выбрасывается браузером — сохранение
+ * молча уходило в edit_order. Поэтому div с data-атрибутами и fetch.
+ *
  * @package Sovetov_Ozon_Pickup_Points
  */
 
@@ -153,6 +157,7 @@ class Woo_Ozon_Places_Ui {
 			.woo-ozon-places { display: flex; flex-wrap: wrap; gap: 12px; }
 			.woo-ozon-place { flex: 1 1 240px; min-width: 220px; border: 1px solid #c3c4c7; border-radius: 6px; padding: 8px; background: #fff; }
 			.woo-ozon-place.is-free { border-style: dashed; background: #f6f7f7; }
+			.woo-ozon-place.is-drop { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; }
 			.woo-ozon-place-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 			.woo-ozon-place-head strong { font-size: 13px; }
 			.woo-ozon-place-size { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; font-size: 12px; color: #50575e; }
@@ -168,17 +173,18 @@ class Woo_Ozon_Places_Ui {
 			.woo-ozon-badge { background: #fcf9e8; color: #7a5c00; padding: 1px 6px; border-radius: 3px; font-size: 11px; }
 			.woo-ozon-empty { font-size: 12px; color: #646970; font-style: italic; padding: 6px 2px; }
 			.woo-ozon-badge.is-zero { background: #f0f0f1; color: #646970; }
+			.woo-ozon-own { font-size: 11px; color: #646970; }
 		</style>
 
 		<p class="description">
 			<?php esc_html_e( 'Drag items from one box to another. An empty box is removed on save. If an item has more than one unit, you will be asked how many to move.', 'sovetov-ozon-pickup-points' ); ?>
 		</p>
 
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="woo-ozon-places-form">
-			<?php wp_nonce_field( 'woo_ozon_places_' . $order->get_id() ); ?>
-			<input type="hidden" name="action" value="woo_ozon_places_save" />
-			<input type="hidden" name="order_id" value="<?php echo esc_attr( (string) $order->get_id() ); ?>" />
-			<input type="hidden" name="places_json" id="woo-ozon-places-json" value="" />
+		<div id="woo-ozon-places-form"
+			data-order="<?php echo esc_attr( (string) $order->get_id() ); ?>"
+			data-nonce="<?php echo esc_attr( wp_create_nonce( 'woo_ozon_places_' . $order->get_id() ) ); ?>"
+			data-endpoint="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
+			data-redirect="<?php echo esc_url( $order->get_edit_order_url() ); ?>">
 
 			<div class="woo-ozon-places" id="woo-ozon-places">
 				<?php foreach ( $places as $index => $place ) : ?>
@@ -211,7 +217,11 @@ class Woo_Ozon_Places_Ui {
 							<input type="number" min="1" class="woo-ozon-h" value="<?php echo esc_attr( (string) $height_cm ); ?>" />
 						</div>
 
-						<div class="woo-ozon-place-meta"><?php esc_html_e( 'Weight:', 'sovetov-ozon-pickup-points' ); ?> <strong><?php echo esc_html( (string) $weight ); ?></strong> <?php esc_html_e( 'g', 'sovetov-ozon-pickup-points' ); ?></div>
+						<div class="woo-ozon-place-meta">
+							<?php esc_html_e( 'Weight:', 'sovetov-ozon-pickup-points' ); ?>
+							<strong><?php echo esc_html( (string) $weight ); ?></strong>
+							<?php esc_html_e( 'g', 'sovetov-ozon-pickup-points' ); ?>
+						</div>
 
 						<ul class="woo-ozon-items">
 							<?php foreach ( (array) ( $place['items'] ?? array() ) as $item ) : ?>
@@ -238,10 +248,10 @@ class Woo_Ozon_Places_Ui {
 			</div>
 
 			<p>
-				<button type="submit" class="button button-primary"><?php esc_html_e( 'Save places', 'sovetov-ozon-pickup-points' ); ?></button>
-				<button type="submit" name="repack" value="1" class="button"><?php esc_html_e( 'Pack again', 'sovetov-ozon-pickup-points' ); ?></button>
+				<button type="button" class="button button-primary" id="woo-ozon-places-save"><?php esc_html_e( 'Save places', 'sovetov-ozon-pickup-points' ); ?></button>
+				<button type="button" class="button" id="woo-ozon-places-repack"><?php esc_html_e( 'Pack again', 'sovetov-ozon-pickup-points' ); ?></button>
 			</p>
-		</form>
+		</div>
 		<?php
 	}
 
@@ -263,12 +273,14 @@ class Woo_Ozon_Places_Ui {
 			wp_die( esc_html__( 'Order not found.', 'sovetov-ozon-pickup-points' ) );
 		}
 
+		$back = $order->get_edit_order_url();
+
 		// «Разложить заново»: стираем сохранённое, раскладка посчитается заново.
 		if ( isset( $_POST['repack'] ) ) {
 			$order->delete_meta_data( Woo_Ozon_Places::META_PLACES );
 			$order->save();
 
-			wp_safe_redirect( admin_url( 'post.php?post=' . $order_id . '&action=edit' ) );
+			wp_safe_redirect( $back );
 			exit;
 		}
 
@@ -315,7 +327,7 @@ class Woo_Ozon_Places_Ui {
 
 		Woo_Ozon_Places::save( $order_id, $places );
 
-		wp_safe_redirect( admin_url( 'post.php?post=' . $order_id . '&action=edit' ) );
+		wp_safe_redirect( $back );
 		exit;
 	}
 }
